@@ -63,6 +63,20 @@ std::vector<RfxDxilCut> UidHide::Cuts(uint32_t target)
         std::copy(std::begin(p.hi), std::end(p.hi), c.hi);
         out.push_back(c);
     }
+
+    // Experimental 16:9 cutscene layout: 12.5% bars at top and bottom,
+    // with the bottom-right UID drawn at 75% of its normal UI scale.
+    // Keep all existing cuts and append copies of the UID text/shadow pair.
+    constexpr float kCinematicScale = 0.75f;
+    const float cinematic_bottom = h * 0.875f;
+    for (size_t i = 0; i < 2; ++i) {
+        RfxDxilCut c = out[i];
+        c.x0 = w - (w - c.x0) * kCinematicScale;
+        c.x1 = w;
+        c.y0 = cinematic_bottom - (h - c.y0) * kCinematicScale;
+        c.y1 = cinematic_bottom;
+        out.push_back(c);
+    }
     return out;
 }
 
